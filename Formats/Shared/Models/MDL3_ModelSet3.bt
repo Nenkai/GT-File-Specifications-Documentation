@@ -55,7 +55,7 @@ typedef struct
     int NameOffset <format=hex, fgcolor=cRed>;
     int ShaderID <fgcolor=cYellow>;
     
-    FSeek(NameOffset);
+    FSeek(startof(ModelSetHeader) + NameOffset);
     string Name;
     
     FSeek(startof(this) + 0x08);

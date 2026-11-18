@@ -1,8 +1,8 @@
 //------------------------------------------------
-//--- 010 Editor v10.0.2 Binary Template
+//--- 010 Editor v16.0.2 Binary Template
 //
 //      File: CourseData Pack
-//   Authors: Nenkai#9075
+//   Authors: Nenkai
 //   Version: 
 //   Purpose: Container for Core Course Data.
 //  Category: 
@@ -11,74 +11,103 @@
 //   History: 
 //------------------------------------------------
 
-enum<int> TocEntryType
+// Add "Formats/Shared/Models" to include directories if you want this
+// #include "MDL3_ModelSet3.bt"
+
+typedef uint OffsetT <format=hex, fgcolor=cRed>;
+
+enum<int> PackEntryType
 {
     Root,
-    Unk
+    Vram,
 };
 
 typedef struct
 {
-    TocEntryType Type;
-    int Flag;
+    PackEntryType Type;
+    int Flag <format=hex>;
     int DataStart <fgcolor=cRed, format=hex>;
     int DataLength <fgcolor=cGreen, format=hex>;
-} TOCEntry;
-
-typedef struct (int mapSize)
-{
-    TOCEntry entries[mapSize];
-} TableOfContents;
+} PackEntry;
 
 BigEndian();
 struct PACB
 {
-    char Magic[4];
-    if (Magic[3] == 'B')
-        BigEndian();
-    else 
-        LittleEndian();
-
-    FSeek(0x3C);
-    int tocEntryCount <fgcolor=cAqua>;
-    TableOfContents toc(tocEntryCount) <bgcolor=cGray>;
+    struct
+    {
+        char Magic[4];
+        if (Magic[3] == 'B')
+            BigEndian();
+        else if (Magic[3] == 'L')
+            LittleEndian();
+    
+        FSeek(0x3C);
+        int TocEntryCount <fgcolor=cAqua>;
+    } MainHeader <bgcolor=cPurple, size=0x40>;
+    
+    PackEntry PackEntry_[MainHeader.TocEntryCount] <bgcolor=cGray>;
 
     local int cPos = FTell();
-    FSeek(toc.entries[0].DataStart);
+    FSeek(PackEntry_[0].DataStart);
 
-    int unk;
-    int mainModelOffset  <fgcolor=cRed, format=hex, comment="Clear = crash">;
-    int unkModelOffset <fgcolor=cRed, format=hex, comment="Missing = no crash but no load/stuck on pre-race">;
-    int unkModelOffset2 <fgcolor=cRed, format=hex, comment="No visible changes when cleared">;
-    int unkEmpty;
-    int mirrorsSkyboxModelOffset <fgcolor=cRed, format=hex, comment="No skyboxes on mirror when cleared">;
-    int barriersPropsModelsOffset <fgcolor=cRed, format=hex, comment="Clearing = no barriers or props">;
-    int shb2 <fgcolor=cRed, format=hex>; // GT6
-    FSeek(FTell() + 0x08); // Pad
-    int vls[6] <fgcolor=cRed, format=hex>;
-    int gtsp <fgcolor=cRed, format=hex>;
-    int env0 <fgcolor=cRed, format=hex>;
-    int rnw <fgcolor=cRed, format=hex>;
-    int crss <fgcolor=cRed, format=hex, comment="Will crash if cleared">;
-    FSeek(FTell() + 0x08); // Pad
-    int CourseMap_GTCM_MMAP <fgcolor=cRed, format=hex, comment="Clearing means no minimap">; // GT6
-    int mot1 <fgcolor=cRed, format=hex>;
-    int mdlAgain <fgcolor=cRed, format=hex>;
-    int rep4 <fgcolor=cRed, format=hex, comment="Unk, clearing is fine but no visible changes">; // GT6
-    int rep4_2 <fgcolor=cRed, format=hex, comment="Unk, clearing is fine but no visible changes">; // GT6
-    int grs1 <fgcolor=cRed, format=hex>; // GT6
-    int txs3_1 <fgcolor=cRed, format=hex, comment="Unk, clearing is fine but no visible changes">; // GT6
-    int rnw_2 <fgcolor=cRed, format=hex>;
-    int unkSceneryMdl <fgcolor=cRed, format=hex>;
-    int unkSceneryEbaf <fgcolor=cRed, format=hex>;
-    int cop0 <fgcolor=cRed, format=hex, comment="Unk, clearing is fine but no visible changes">; // GT6
-    int txs3_2 <fgcolor=cRed, format=hex>; // GTPSP
-    int cpl0 <fgcolor=cRed, format=hex, comment="Unk, clearing is fine but no visible changes">;
-    int surfaceConfig_SDEF <fgcolor=cRed, format=hex, comment="Ground surface sounds, clearing it just defaults out surfaces">;
-    int groundSurfaceParticlesTextures_TXS3 <fgcolor=cRed, format=hex, comment="Ground particle textures, clearing it just dummies particles to a solid color">;
-    FSeek(FTell() + 0x0C); // Pad
-    int psf0 <fgcolor=cRed, format=hex>;
-    int emtl <fgcolor=cRed, format=hex, comment="Purpose unknown, clearing it had no obvious visible changes">;
-    int gsg0 <fgcolor=cRed, format=hex, comment="Purpose unknown, clearing it had no obvious visible changes">;
-    int txs3_4 <fgcolor=cRed, format=hex, comment="Purpose unknown, clearing it had no obvious visible changes">;
-} pacb;
+    struct
+    {
+        int unk;
+        OffsetT MainModelOffset  <comment="Clear = crash">;
+        OffsetT UnkModelOffset <comment="Missing = no crash but no load/stuck on pre-race">;
+        OffsetT UnkModelOffset2 <comment="No visible changes when cleared">;
+        OffsetT UnkEmpty;
+        OffsetT MirrorsSkyboxModelOffset <comment="No skyboxes on mirror when cleared">;
+        OffsetT BarriersPropsModelsOffset <comment="Clearing = no barriers or props">;
+        OffsetT Shb2Offset; // GT6
+        FSeek(FTell() + 0x08); // Pad
+        OffsetT VisionListOffsets[6];
+        OffsetT GtspOffset;
+        OffsetT Env0Offset;
+        OffsetT RnwOffset;
+        OffsetT CourseSoundOffset <comment="Will crash if cleared">;
+        FSeek(FTell() + 0x08); // Pad
+        OffsetT MinimapOffset <comment="Clearing means no minimap">; // GT6
+        OffsetT Mot1Offset;
+        OffsetT MdlAgain;
+        OffsetT Rep4Offset <comment="Unk, clearing is fine but no visible changes">; // GT6
+        OffsetT Rep4_2Offset <comment="Unk, clearing is fine but no visible changes">; // GT6
+        OffsetT Grs1Offset; // GT6
+        OffsetT Txs3_1Offset <comment="Unk, clearing is fine but no visible changes">; // GT6
+        OffsetT Rnw_2Offset;
+        OffsetT UnkSceneryMdl;
+        OffsetT UnkSceneryEbaf;
+        OffsetT Cop0Offset <comment="Unk, clearing is fine but no visible changes">; // GT6
+        OffsetT Txs3_2Offset; // GTPSP
+        OffsetT Cpl0Offset <comment="Unk, clearing is fine but no visible changes">;
+        OffsetT SurfaceConfigSdefOffset <comment="Ground surface sounds, clearing it just defaults out surfaces">;
+        OffsetT GroundSurfaceParticlesTexturesOffset <comment="Ground particle textures, clearing it just dummies particles to a solid color">;
+        FSkip(0x04);
+        OffsetT RailModelOffset; // GT5 Template?
+        OffsetT RailSdefOffset; // GT5 Template?
+        OffsetT Psf0Offset;
+        OffsetT EmtlOffset <comment="Purpose unknown, clearing it had no obvious visible changes">;
+        OffsetT Gsg0Offset <comment="Purpose unknown, clearing it had no obvious visible changes">;
+        OffsetT Txs3_4Offset <comment="Purpose unknown, clearing it had no obvious visible changes">;
+        
+        /*
+        if (MainModelOffset != 0)
+        {
+            FSeek(startof(this) + MainModelOffset);
+            ModelSet3 MainModel;
+        }
+        
+        if (RailModelOffset != 0)
+        {
+            FSeek(startof(this) + RailModelOffset);
+            ModelSet3 RailModel;
+        }
+
+        if (RailSdefOffset != 0)
+        {
+            FSeek(startof(this) + RailSdefOffset);
+        }
+        */
+
+    } PackContents <open=true>;
+} CourseData <open=true>;

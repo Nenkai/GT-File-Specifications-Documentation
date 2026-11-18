@@ -60,4 +60,4 @@ typedef struct
     FVFFieldArrayDefinition ArrayDefinition;
 
     FSeek(startof(this) + 0x70);
-} FlexibleVertexDefinition <bgcolor=cBlue>;
+} FlexibleVertexDefinition <bgcolor=cBlue, read=ShaderKey_.Name>;

@@ -18,11 +18,11 @@ typedef struct
     int NameOffset <format=hex, fgcolor=cRed>;
     int ShapeID <fgcolor=cYellow>;
     
-    FSeek(NameOffset);
+    FSeek(startof(ModelSetHeader) + NameOffset);
     string Name;
     
     FSeek(startof(this) + 0x08);
-} ShapeKey <read=Str("%s (%d)", Name, MeshID)>;
+} ShapeKey <read=Str("%s (%d)", Name, ShapeID)>;
 
 typedef struct
 {

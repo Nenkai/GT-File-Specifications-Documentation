@@ -20,7 +20,7 @@ typedef struct
     short MeshCountInChunk <fgcolor=cGreen>;
     byte _pad_[0x0E] <fgcolor=cGray>;
 
-    FSeek(BasePos + MeshDescriptorsOffset);
+    FSeek(startof(ModelSetHeader) + MeshDescriptorsOffset);
     struct
     {
         uint OffsetWithinShapeStream <format=hex, fgcolor=cRed>;
@@ -36,8 +36,13 @@ typedef struct
     short IndexCount;
     byte _empty_2[0x0A];
 
-    FSeek(BasePos + ChunkIndicesOffset);
-    int ChunkIndices[IndexCount]  <comment="To First Map">;
+    if (IndexCount)
+    {
+        FSeek(startof(ModelSetHeader) + ChunkIndicesOffset);
+        int ChunkIndices[IndexCount]  <comment="To First Map">;
+        
+        FSeek(startof(this) + 0x20);
+    }
 } ShapeStreamChunkGroup;
 
 
@@ -57,7 +62,7 @@ typedef struct
         local int n = 0;
         for (n = 0; n < ShapeStreamChunkCount; n++)
         {
-            FSeek(BasePos + ShapeStreamChunkInfoOffset + (n * 0x20));
+            FSeek(startof(ModelSetHeader) + ShapeStreamChunkInfoOffset + (n * 0x20));
             ShapeStreamChunkInfo Chunk;
         }
     } ShapeStreamChunks;
@@ -67,7 +72,7 @@ typedef struct
         local int n = 0;
         for (n = 0; n < ShapeStreamChunkGroupCount; n++)
         {
-            FSeek(BasePos + ShapeStreamChunkGroupsOffset + (n * 0x10));
+            FSeek(startof(ModelSetHeader) + ShapeStreamChunkGroupsOffset + (n * 0x10));
             ShapeStreamChunkGroup Groups;
         }
     } ShapeStreamChunkGroups;

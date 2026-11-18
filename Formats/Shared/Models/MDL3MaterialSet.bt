@@ -208,7 +208,7 @@ typedef struct
     }
     
     FSeek(startof(this) + 0x34);
-} Material <read=Str("%s (ShaderParam: %d, GcmParam: %d)", Name, ShaderParameterID, CellGcmParamID)>;
+} Material <read=Str("%s (ShaderParam: %d, GcmParam: %d)", exists(Name) ? Name : "", ShaderParameterID, CellGcmParamID)>;
 
 typedef struct
 {

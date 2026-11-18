@@ -18,7 +18,7 @@ typedef struct
     int NameOffset <format=hex, fgcolor=cRed>;
     int ModelID <fgcolor=cYellow>;
     
-    FSeek(NameOffset);
+    FSeek(startof(ModelSetHeader) + NameOffset);
     string Name <bgcolor=cLtGray>;
     
     FSeek(startof(this) + 0x08);
